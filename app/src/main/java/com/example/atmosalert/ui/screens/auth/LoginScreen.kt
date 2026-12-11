@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -71,14 +72,19 @@ private val LoginIconMuted = Color(0xFF64748B)
 private val LoginPlaceholderMuted = Color(0xFF94A3B8)
 private val LoginCloudFill = Color(0xFFF1F3F8)
 private val LoginCloudOutline = Color(0xFF0A2A35)
+private val LoginErrorBg = Color(0xFFFEE2E2)
+private val LoginErrorText = Color(0xFFB91C1C)
 
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
-    onLoginClick: () -> Unit = {},
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
+    onLoginClick: (email: String, password: String, rememberMe: Boolean) -> Unit = { _, _, _ -> },
     onBackClick: () -> Unit = {},
     onForgotPasswordClick: () -> Unit = {},
     onCreateAccountClick: () -> Unit = {},
+    onClearError: () -> Unit = {},
 ) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
@@ -163,7 +169,11 @@ fun LoginScreen(
 
                 OutlinedTextField(
                     value = email,
-                    onValueChange = { email = it },
+                    onValueChange = {
+                        email = it
+                        onClearError()
+                    },
+                    enabled = !isLoading,
                     placeholder = {
                         Text(
                             text = "tucorreo@ejemplo.com",
@@ -194,7 +204,11 @@ fun LoginScreen(
 
                 OutlinedTextField(
                     value = password,
-                    onValueChange = { password = it },
+                    onValueChange = {
+                        password = it
+                        onClearError()
+                    },
+                    enabled = !isLoading,
                     placeholder = {
                         Text(
                             text = "••••••••••••",
@@ -257,10 +271,27 @@ fun LoginScreen(
                     )
                 }
 
+                if (!errorMessage.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Surface(
+                        color = LoginErrorBg,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = errorMessage,
+                            color = LoginErrorText,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        )
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(22.dp))
 
                 Button(
-                    onClick = onLoginClick,
+                    onClick = { onLoginClick(email, password, rememberMe) },
+                    enabled = !isLoading,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(54.dp),
@@ -270,13 +301,21 @@ fun LoginScreen(
                         contentColor = PureWhite,
                     ),
                 ) {
-                    Text(
-                        text = "Entrar",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    ArrowRightIcon(color = PureWhite)
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = PureWhite,
+                            strokeWidth = 2.dp,
+                        )
+                    } else {
+                        Text(
+                            text = "Entrar",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        ArrowRightIcon(color = PureWhite)
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
